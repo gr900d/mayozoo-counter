@@ -1,0 +1,11 @@
+
+name = "youtube-view-counter-updater"
+main = "scheduled.js"
+compatibility_date = "2026-12-26"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "YOUTUBE_VIEW_HISTORY"
+id = "YOUR_KV_NAMESPACE_ID"
