@@ -8,4 +8,4 @@ crons = ["* * * * *"]
 
 [[kv_namespaces]]
 binding = "YOUTUBE_VIEW_HISTORY"
-id = "YOUR_KV_NAMESPACE_ID"
+id = "4e0c0b9dcc274a2e8c1b6d5886bbd9ee"
