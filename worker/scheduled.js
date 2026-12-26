@@ -3,11 +3,13 @@ const VIDEO_ID = "TfvYFX06Mes";
 const HISTORY_HOURS = 48;
 
 async function updateStats(env) {
-  const apiKey = env.YOUTUBE_API_KEY;
+ const apiKey = env.YOUTUBE_API_KEY;
 
-  if (!apiKey) {
-    throw new Error("YOUTUBE_API_KEY is not configured");
-  }
+console.log("API key exists:", Boolean(apiKey));
+
+if (!apiKey) {
+  throw new Error("YOUTUBE_API_KEY is not configured");
+}
 
   const url = new URL(
     "https://www.googleapis.com/youtube/v3/videos"
