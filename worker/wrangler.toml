@@ -1,5 +1,5 @@
 
-name = "mayozoo-counter-workers"
+name = "mayozoo-counter"
 main = "scheduled.js"
 compatibility_date = "2026-12-26"
 
