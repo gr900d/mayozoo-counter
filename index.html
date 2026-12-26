@@ -1,0 +1,410 @@
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube Live Counter</title>
+
+  <style>
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:safe center;
+      justify-content:center;
+      padding:24px;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:linear-gradient(135deg,#edf6ff,#dcecff);
+      color:#18324d;
+    }
+
+    main{
+      width:min(100%,680px);
+      background:#fff;
+      border:1px solid #e1edf9;
+      border-radius:24px;
+      padding:clamp(24px,5vw,48px);
+      box-shadow:0 16px 45px #345d8315;
+      text-align:center
+    }
+
+    .eyebrow{
+      font-size:12px;
+      letter-spacing:.16em;
+      font-weight:700;
+      color:#6b91b8
+    }
+
+    h1{
+      font-size:clamp(22px,4vw,30px);
+      margin:12px 0 30px
+    }
+
+    .live{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:#27865b;
+      font-size:13px;
+      font-weight:700
+    }
+
+    .dot{
+      width:8px;
+      height:8px;
+      background:#31b978;
+      border-radius:50%
+    }
+
+    .label{
+      margin-top:24px;
+      color:#7890a8;
+      font-size:14px
+    }
+
+    .goalrow{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin:32px 0 10px;
+      color:#71869b;
+      font-size:13px
+    }
+
+    .track{
+      height:13px;
+      background:#e8f0f8;
+      border-radius:20px;
+      overflow:hidden
+    }
+
+    #bar{
+      height:100%;
+      width:0;
+      background:linear-gradient(90deg,#75b5ed,#397fc0);
+      border-radius:20px;
+      transition:width .5s
+    }
+
+    #remaining{
+      font-size:clamp(20px,4vw,27px);
+      font-weight:750;
+      color:#2869a8;
+      margin:24px 0 6px
+    }
+
+    .growth{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:26px
+    }
+
+    .growth-card{
+      background:#f0f7ff;
+      border:1px solid #e1edf9;
+      border-radius:16px;
+      padding:18px 10px
+    }
+
+    .growth-label{
+      font-size:13px;
+      color:#7890a8;
+      margin-bottom:8px
+    }
+
+    .growth-value{
+      font-size:clamp(23px,5vw,32px);
+      font-weight:800;
+      color:#2869a8;
+      font-variant-numeric:tabular-nums
+    }
+
+    .yesterday-summary{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-top:12px;
+      padding:13px 16px;
+      background:#f8fafc;
+      border:1px solid #edf1f5;
+      border-radius:12px
+    }
+
+    .yesterday-label{
+      font-size:12px;
+      color:#8295a8
+    }
+
+    .yesterday-value{
+      font-size:16px;
+      font-weight:750;
+      color:#607d98;
+      font-variant-numeric:tabular-nums
+    }
+
+    .target-pace{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-top:12px;
+      padding:13px 16px;
+      background:#f8fafc;
+      border:1px solid #edf1f5;
+      border-radius:12px
+    }
+
+    .target-pace-label{
+      font-size:12px;
+      color:#8295a8
+    }
+
+    .target-pace-value{
+      font-size:16px;
+      font-weight:750;
+      color:#607d98;
+      font-variant-numeric:tabular-nums
+    }
+
+    #status{
+      font-size:13px;
+      color:#8295a8;
+      min-height:20px;
+      margin-top:22px
+    }
+
+    .note{
+      font-size:11px;
+      color:#9aa9b8;
+      margin-top:18px;
+      line-height:1.7
+    }
+
+    @media(max-width:420px){
+      .growth{gap:8px}
+      .growth-card{padding:14px 6px}
+      .yesterday-summary{padding:12px}
+      .target-pace{padding:12px}
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <div class="eyebrow">YOUTUBE LIVE COUNTER</div>
+
+    <h1 id="videoTitle">動画の再生回数</h1>
+
+    <div class="live">
+      <span class="dot"></span>
+      自動更新
+    </div>
+
+    <div class="label">現在の再生回数</div>
+
+    <iframe
+      src="https://socialcounts.org/youtube-video-live-view-count/TfvYFX06Mes/embed?counter=1"
+      style="width:100%;height:100px;border:0;overflow:hidden;"
+      title="SocialCounts リアルタイム再生回数"
+      loading="eager">
+    </iframe>
+
+    <div class="goalrow">
+      <span>次の目標 7,000,000 回</span>
+      <strong id="percent">--%</strong>
+    </div>
+
+    <div class="track">
+      <div id="bar"></div>
+    </div>
+
+    <div id="remaining">あと -- 回</div>
+
+    <div class="growth">
+
+      <div class="growth-card">
+        <div class="growth-label">今日の増加数</div>
+        <div class="growth-value" id="todayIncrease">--</div>
+      </div>
+
+      <div class="growth-card">
+        <div class="growth-label">直近1時間の増加数</div>
+        <div class="growth-value" id="hourlyIncrease">--</div>
+      </div>
+
+    </div>
+
+    <div class="yesterday-summary">
+
+      <div class="yesterday-label" id="yesterdayLabel">
+        昨日1日の増加数
+      </div>
+
+      <div class="yesterday-value" id="yesterdayIncrease">
+        --
+      </div>
+
+    </div>
+
+    <div class="target-pace">
+
+      <div class="target-pace-label">
+        最速1000万までの必要ペース
+      </div>
+
+      <div class="target-pace-value" id="targetPace">
+        --
+      </div>
+
+    </div>
+
+    <div id="status">
+      YouTubeからデータを取得しています
+    </div>
+
+  </main>
+
+  <script>
+    const fmt = n => Number(n).toLocaleString("ja-JP");
+
+    async function updateCounter(){
+
+      const status = document.getElementById("status");
+
+      try{
+
+        const response = await fetch(
+          "/api/stats",
+          {cache:"no-store"}
+        );
+
+        const data = await response.json();
+
+        if(!response.ok){
+          throw new Error(
+            data.error || "データを取得できませんでした"
+          );
+        }
+
+        const views = Number(data.viewCount);
+
+        if(!Number.isFinite(views) || views < 0){
+          throw new Error("再生回数データが正しくありません");
+        }
+
+        document.getElementById("videoTitle").textContent =
+          data.title;
+
+        // 1000万回までの必要ペースを計算
+        const targetViews = 10000000;
+
+        // 2027年5月9日 23:59:59（日本時間）
+        const deadline = new Date("2027-05-09T23:59:59+09:00");
+
+        const now = new Date();
+
+        const remainingDays =
+          Math.max(0, (deadline.getTime() - now.getTime()) / 86400000);
+
+        const requiredDailyIncrease =
+          views >= targetViews
+            ? 0
+            : remainingDays > 0
+              ? Math.ceil((targetViews - views) / remainingDays)
+              : targetViews - views;
+
+        document.getElementById("targetPace").textContent =
+          views >= targetViews
+            ? "目標達成！"
+            : remainingDays > 0
+              ? "+" + fmt(requiredDailyIncrease) + " /日"
+              : "期限到達";
+
+        // 600万回を0%、700万回を100%とする固定目標ゲージ
+        const start = 6000000;
+        const goal = 7000000;
+
+        const percent =
+          Math.max(0, (views - start) / (goal - start) * 100);
+
+        document.getElementById("percent").textContent =
+          percent.toFixed(2) + "%";
+
+        document.getElementById("bar").style.width =
+          percent + "%";
+
+        document.getElementById("remaining").textContent =
+          views >= goal
+            ? "🎉 目標達成！さらに " + fmt(views - goal) + " 回！"
+            : "あと " + fmt(goal - views) + " 回！";
+
+        // 増加数の履歴を取得
+        try{
+
+          const historyResponse = await fetch(
+            "/api/history",
+            {cache:"no-store"}
+          );
+
+          const historyData = await historyResponse.json();
+
+          if(!historyResponse.ok){
+            throw new Error(
+              historyData.error || "履歴を取得できませんでした"
+            );
+          }
+
+          document.getElementById("todayIncrease").textContent =
+            historyData.todayIncrease === null ||
+            historyData.todayIncrease === undefined
+              ? "--"
+              : "+" + fmt(historyData.todayIncrease);
+
+          document.getElementById("hourlyIncrease").textContent =
+            historyData.hourlyIncrease === null ||
+            historyData.hourlyIncrease === undefined
+              ? "--"
+              : "+" + fmt(historyData.hourlyIncrease);
+
+          document.getElementById("yesterdayIncrease").textContent =
+            historyData.yesterdayIncrease === null ||
+            historyData.yesterdayIncrease === undefined
+              ? "--"
+              : fmt(historyData.yesterdayIncrease);
+
+        }catch(historyError){
+
+          document.getElementById("todayIncrease").textContent = "--";
+          document.getElementById("hourlyIncrease").textContent = "--";
+          document.getElementById("yesterdayIncrease").textContent = "--";
+
+          console.error("履歴エラー:", historyError);
+        }
+
+        status.textContent =
+          "最終更新：" +
+          new Date().toLocaleTimeString("ja-JP");
+
+      }catch(e){
+
+        status.textContent = "取得エラー：" + e.message;
+
+      }
+    }
+
+    // 初回取得
+    updateCounter();
+
+    // 60秒ごとに自動更新
+    setInterval(updateCounter, 60000);
+
+  </script>
+
+</body>
+</html>
