@@ -6,22 +6,28 @@ export async function onRequestGet({ env }) {
   };
 
   try {
-    const data = await env.YOUTUBE_VIEW_HISTORY.get(
-      "latest",
-      "json"
-    );
+    const result = await env.DB.prepare(
+      `SELECT view_count, title, updated_at
+       FROM latest_stats
+       WHERE id = 1`
+    ).first();
 
-    if (!data) {
+    if (!result) {
       return Response.json(
         { error: "まだ再生回数を取得していません" },
         { status: 503, headers }
       );
     }
 
-    return Response.json(data, {
+    return Response.json({
+      viewCount: result.view_count,
+      title: result.title,
+      updatedAt: result.updated_at
+    }, {
       status: 200,
       headers
     });
+
   } catch (error) {
     console.error("Stats function error:", error);
 
