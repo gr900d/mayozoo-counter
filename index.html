@@ -1,9 +1,10 @@
+```html
 <!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>真夜中のZOO カウンター</title>
+  <title>YouTube Live Counter</title>
 
   <style>
     *{box-sizing:border-box}
@@ -16,23 +17,29 @@
       justify-content:center;
       padding:24px;
       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-      background:
-        url("./stars-background.png")
-        center top / 100% auto repeat-y;
-      background-attachment:fixed;
+      background:linear-gradient(135deg,#edf6ff,#dcecff);
       color:#18324d;
+      transition:background .6s ease;
+    }
+
+    /* 700万回達成後だけ星柄の壁紙に変更 */
+    body.achieved{
+      background:#101827 url("./stars-background.png") center center / cover fixed no-repeat;
     }
 
     main{
       width:min(100%,680px);
-      background:rgba(255,255,255,.94);
-      backdrop-filter:blur(5px);
-      -webkit-backdrop-filter:blur(5px);
+      background:#fff;
       border:1px solid #e1edf9;
       border-radius:24px;
       padding:clamp(24px,5vw,48px);
       box-shadow:0 16px 45px #345d8315;
-      text-align:center
+      text-align:center;
+      transition:background .6s ease;
+    }
+
+    body.achieved main{
+      background:rgba(255,255,255,.94);
     }
 
     .eyebrow{
@@ -90,7 +97,7 @@
       width:0;
       background:linear-gradient(90deg,#75b5ed,#397fc0);
       border-radius:20px;
-      transition:width .5s
+      transition:width .5s,background .5s;
     }
 
     #remaining{
@@ -100,13 +107,37 @@
       margin:24px 0 6px
     }
 
+    /* 達成時だけゲージを金色に */
+    body.achieved .track{
+      background:#f7edcf;
+    }
+
+    body.achieved #bar{
+      background:linear-gradient(90deg,#f7d978,#d69b25,#f9df8d);
+      box-shadow:0 0 12px #e8bd56;
+      position:relative;
+    }
+
+    body.achieved #percent,
+    body.achieved #remaining{
+      color:#b78319;
+    }
+
+    body.achieved #remaining{
+      font-size:clamp(21px,4vw,28px);
+    }
+
     #achievementNote{
       display:none;
-      color:#3278b7;
-      font-size:clamp(16px,3.5vw,22px);
-      font-weight:800;
-      line-height:1.6;
-      margin:8px 0 0
+      color:#b78319;
+      font-weight:700;
+      font-size:14px;
+      line-height:1.8;
+      margin-top:10px;
+    }
+
+    body.achieved #achievementNote{
+      display:block;
     }
 
     .growth{
@@ -198,48 +229,11 @@
       line-height:1.7
     }
 
-    /* 700万回達成時だけ、ゲージ周辺をゴールド仕様にする */
-    body.achieved #bar{
-      background:linear-gradient(90deg,#d99c19,#ffe58a,#d99c19);
-      box-shadow:0 0 12px #e8bd4c80;
-      animation:goldShine 2.5s ease-in-out infinite
-    }
-
-    body.achieved .track{
-      background:#fff1c9
-    }
-
-    body.achieved #percent{
-      color:#bd8615
-    }
-
-    body.achieved #remaining{
-      color:#bd8615;
-      font-size:clamp(25px,5vw,34px)
-    }
-
-    body.achieved #achievementNote{
-      display:block
-    }
-
-    @keyframes goldShine{
-      0%,100%{filter:brightness(1)}
-      50%{filter:brightness(1.25)}
-    }
-
     @media(max-width:420px){
       .growth{gap:8px}
       .growth-card{padding:14px 6px}
       .yesterday-summary{padding:12px}
       .target-pace{padding:12px}
-    }
-
-    @media(prefers-reduced-motion:reduce){
-      *,*::before,*::after{
-        animation-duration:.01ms!important;
-        animation-iteration-count:1!important;
-        scroll-behavior:auto!important
-      }
     }
   </style>
 </head>
@@ -277,7 +271,7 @@
     <div id="remaining">あと -- 回</div>
 
     <div id="achievementNote">
-      7,000,000回再生突破！<br>
+      🎉 7,000,000回再生突破！！ 🎉<br>
       次の目標は8,000,000回！
     </div>
 
@@ -323,10 +317,6 @@
       YouTubeからデータを取得しています
     </div>
 
-    <div class="note">
-      データはYouTube Data APIから取得しています。反映には時間差が生じる場合があります。
-    </div>
-
   </main>
 
   <script>
@@ -358,7 +348,36 @@
         }
 
         document.getElementById("videoTitle").textContent =
-          data.title || "動画の再生回数";
+          data.title;
+
+        // 700万回達成時だけ壁紙とゲージを変更
+        const start = 6000000;
+        const goal = 7000000;
+
+        const achieved = views >= goal;
+
+        document.body.classList.toggle("achieved", achieved);
+
+        const percent =
+          Math.max(0, Math.min(100,
+            (views - start) / (goal - start) * 100
+          ));
+
+        document.getElementById("percent").textContent =
+          percent.toFixed(2) + "%";
+
+        document.getElementById("bar").style.width =
+          percent + "%";
+
+        document.getElementById("goalLabel").textContent =
+          achieved
+            ? "達成した目標 7,000,000 回"
+            : "次の目標 7,000,000 回";
+
+        document.getElementById("remaining").textContent =
+          achieved
+            ? "🎉 目標達成！さらに " + fmt(views - goal) + " 回！"
+            : "あと " + fmt(goal - views) + " 回！";
 
         // 1000万回までの必要ペースを計算
         const targetViews = 10000000;
@@ -384,35 +403,6 @@
             : remainingDays > 0
               ? "+" + fmt(requiredDailyIncrease) + " /日"
               : "期限到達";
-
-        // 600万回を0%、700万回を100%とする固定目標ゲージ
-        const start = 6000000;
-        const goal = 7000000;
-        const achieved = views >= goal;
-
-        // 達成後は100%で固定
-        const percent = achieved
-          ? 100
-          : Math.max(0, Math.min(100, (views - start) / (goal - start) * 100));
-
-        document.getElementById("percent").textContent =
-          percent.toFixed(2) + "%";
-
-        document.getElementById("bar").style.width =
-          percent + "%";
-
-        // 達成時だけゴールド表示に切り替え
-        document.body.classList.toggle("achieved", achieved);
-
-        document.getElementById("goalLabel").textContent =
-          achieved
-            ? "達成した目標 7,000,000 回"
-            : "次の目標 7,000,000 回";
-
-        document.getElementById("remaining").textContent =
-          achieved
-            ? "🎉 目標達成！！ 🎉"
-            : "あと " + fmt(goal - views) + " 回！";
 
         // 増加数の履歴を取得
         try{
@@ -478,3 +468,4 @@
 
 </body>
 </html>
+```
