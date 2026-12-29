@@ -1,4 +1,4 @@
-name = "mayozoo-counter"
+name = "mayozoo-counter-test"
 main = "scheduled.js"
 compatibility_date = "2026-12-26"
 keep_vars = true
@@ -6,6 +6,7 @@ keep_vars = true
 [triggers]
 crons = ["* * * * *"]
 
-[[kv_namespaces]]
-binding = "YOUTUBE_VIEW_HISTORY"
-id = "4e0c0b9dcc274a2e8c1b6d5886bbd9ee"
+[[d1_databases]]
+binding = "DB"
+database_name = "mayozoo-counter-db"
+database_id = "51e0d4c4-0494-45c7-8729-191ec6eac40f"
