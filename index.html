@@ -116,7 +116,7 @@ body.achieved .growth-card.static .growth-value{color:#cbd5e1}
         const views=Number(data.viewCount);
         if(!Number.isFinite(views)||views<0)throw new Error("再生回数データが正しくありません");
         document.getElementById("videoTitle").textContent=data.title;
-        const start=6000000,goal=7000000,achieved=views>=goal;
+        const start=6000000,goal=6500000,achieved=views>=goal;
         document.body.classList.toggle("achieved",achieved);
         const percent=Math.max(0,Math.min(100,(views-start)/(goal-start)*100));
         document.getElementById("percent").textContent=percent.toFixed(2)+"%";
