@@ -4,466 +4,152 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>真夜中のZOO カウンター</title>
-
   <style>
     *{box-sizing:border-box}
-
-    body{
-      margin:0;
-      min-height:100vh;
-      display:flex;
-      align-items:safe center;
-      justify-content:center;
-      padding:24px;
-      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-      background:linear-gradient(135deg,#edf6ff,#dcecff);
-      color:#18324d;
-      transition:background .6s ease;
-    }
-
-    /* 700万回達成後だけ星柄の壁紙に変更 */
-    body.achieved{
-      background:#101827 url("./stars-background.png") center center / cover fixed no-repeat;
-    }
-
-    main{
-      width:min(100%,680px);
-      background:#fff;
-      border:1px solid #e1edf9;
-      border-radius:24px;
-      padding:clamp(24px,5vw,48px);
-      box-shadow:0 16px 45px #345d8315;
-      text-align:center;
-      transition:background .6s ease;
-    }
-
-    body.achieved main{
-      background:rgba(255,255,255,.94);
-    }
-
-    .eyebrow{
-      font-size:12px;
-      letter-spacing:.16em;
-      font-weight:700;
-      color:#6b91b8
-    }
-
-    h1{
-      font-size:clamp(22px,4vw,30px);
-      margin:12px 0 30px
-    }
-
-    .live{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      color:#27865b;
-      font-size:13px;
-      font-weight:700
-    }
-
-    .dot{
-      width:8px;
-      height:8px;
-      background:#31b978;
-      border-radius:50%
-    }
-
-    .label{
-      margin-top:24px;
-      color:#7890a8;
-      font-size:14px
-    }
-
-    .goalrow{
-      display:flex;
-      justify-content:space-between;
-      gap:12px;
-      margin:32px 0 10px;
-      color:#71869b;
-      font-size:13px
-    }
-
-    .track{
-      height:13px;
-      background:#e8f0f8;
-      border-radius:20px;
-      overflow:hidden
-    }
-
-    #bar{
-      height:100%;
-      width:0;
-      background:linear-gradient(90deg,#75b5ed,#397fc0);
-      border-radius:20px;
-      transition:width .5s,background .5s;
-    }
-
-    #remaining{
-      font-size:clamp(20px,4vw,27px);
-      font-weight:750;
-      color:#2869a8;
-      margin:24px 0 6px
-    }
-
-    /* 達成時だけゲージを金色に */
-    body.achieved .track{
-      background:#f7edcf;
-    }
-
-    body.achieved #bar{
-      background:linear-gradient(90deg,#f7d978,#d69b25,#f9df8d);
-      box-shadow:0 0 12px #e8bd56;
-      position:relative;
-    }
-
-    body.achieved #percent,
-    body.achieved #remaining{
-      color:#b78319;
-    }
-
-    body.achieved #remaining{
-      font-size:clamp(21px,4vw,28px);
-    }
-
-    #achievementNote{
-      display:none;
-      color:#b78319;
-      font-weight:700;
-      font-size:14px;
-      line-height:1.8;
-      margin-top:10px;
-    }
-
-    body.achieved #achievementNote{
-      display:block;
-    }
-
-    .growth{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:12px;
-      margin-top:26px
-    }
-
-    .growth-card{
-      background:#f0f7ff;
-      border:1px solid #e1edf9;
-      border-radius:16px;
-      padding:18px 10px
-    }
-
-    .growth-label{
-      font-size:13px;
-      color:#7890a8;
-      margin-bottom:8px
-    }
-
-    .growth-value{
-      font-size:clamp(23px,5vw,32px);
-      font-weight:800;
-      color:#2869a8;
-      font-variant-numeric:tabular-nums
-    }
-
-    .yesterday-summary{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      margin-top:12px;
-      padding:13px 16px;
-      background:#f8fafc;
-      border:1px solid #edf1f5;
-      border-radius:12px
-    }
-
-    .yesterday-label{
-      font-size:12px;
-      color:#8295a8
-    }
-
-    .yesterday-value{
-      font-size:16px;
-      font-weight:750;
-      color:#607d98;
-      font-variant-numeric:tabular-nums
-    }
-
-    .target-pace{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      margin-top:12px;
-      padding:13px 16px;
-      background:#f8fafc;
-      border:1px solid #edf1f5;
-      border-radius:12px
-    }
-
-    .target-pace-label{
-      font-size:12px;
-      color:#8295a8
-    }
-
-    .target-pace-value{
-      font-size:16px;
-      font-weight:750;
-      color:#607d98;
-      font-variant-numeric:tabular-nums
-    }
-
-    #status{
-      font-size:13px;
-      color:#8295a8;
-      min-height:20px;
-      margin-top:22px
-    }
-
-    .note{
-      font-size:11px;
-      color:#9aa9b8;
-      margin-top:18px;
-      line-height:1.7
-    }
-
-    @media(max-width:420px){
-      .growth{gap:8px}
-      .growth-card{padding:14px 6px}
-      .yesterday-summary{padding:12px}
-      .target-pace{padding:12px}
-    }
+    body{margin:0;min-height:100vh;display:flex;align-items:safe center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,#edf6ff,#dcecff);color:#18324d;transition:background .6s ease,color .6s ease;overflow-x:hidden}
+    body.achieved{background:radial-gradient(circle at 85% 8%,rgba(253,224,171,.28),transparent 180px),linear-gradient(180deg,#0a1030,#2a2056);color:#fff}
+    #stars,#confetti{display:none;position:fixed;inset:0;pointer-events:none}
+    #stars{z-index:0}
+    #confetti{z-index:2;overflow:hidden}
+    body.achieved #stars,body.achieved #confetti{display:block}
+    #stars span{position:absolute;border-radius:50%;background:#fffbe6}
+    #confetti span{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear infinite}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+    main{position:relative;z-index:1;width:min(100%,680px);background:#fff;border:1px solid #e1edf9;border-radius:24px;padding:clamp(24px,5vw,48px);box-shadow:0 16px 45px #345d8315;text-align:center;transition:background .6s ease,border-color .6s ease}
+    body.achieved main{background:rgba(23,30,66,.88);border-color:rgba(255,255,255,.22);box-shadow:0 16px 45px rgba(0,0,0,.35)}
+    .header{position:relative}
+    .dots{position:absolute;top:2px;right:0;font-size:13px;letter-spacing:2px}
+    .eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#6b91b8}
+    body.achieved .eyebrow{color:#bfdbfe}
+    h1{font-size:clamp(22px,4vw,30px);margin:12px 0 18px}
+    .live{display:inline-flex;align-items:center;gap:8px;color:#27865b;font-size:13px;font-weight:700}
+    body.achieved .live{color:#4ade80}
+    .dot{width:8px;height:8px;background:#31b978;border-radius:50%}
+    .label{margin-top:24px;color:#7890a8;font-size:14px}
+    body.achieved .label{color:#bfdbfe}
+    iframe.embed{width:100%;height:100px;border:0;overflow:hidden;background:#fff;border-radius:12px}
+    .goalrow{display:flex;justify-content:space-between;gap:12px;margin:32px 0 10px;color:#71869b;font-size:13px}
+    body.achieved .goalrow{color:#bfdbfe}
+    #percent{color:#2563eb}
+    body.achieved #percent{color:#fde0ab}
+    .track{height:13px;background:#e8f0f8;border-radius:20px;overflow:hidden}
+    body.achieved .track{background:rgba(255,255,255,.18)}
+    #bar{height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:20px;transition:width .5s,background .5s}
+    body.achieved #bar{background:linear-gradient(90deg,#fbbf24,#f97316);box-shadow:0 0 12px #e8bd56}
+    #remaining{font-size:clamp(20px,4vw,27px);font-weight:750;color:#1d4ed8;margin:24px 0 6px}
+    body.achieved #remaining{color:#fde0ab;font-size:clamp(21px,4vw,28px)}
+    #achievementNote{display:none;color:#fde0ab;font-weight:700;font-size:14px;line-height:1.8;margin-top:10px}
+    body.achieved #achievementNote{display:block}
+    .growth{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+    .growth-card{background:#f0f7ff;border:1px solid #e1edf9;border-radius:16px;padding:18px 10px}
+    body.achieved .growth-card{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+    .growth-label{font-size:13px;color:#7890a8;margin-bottom:8px}
+    body.achieved .growth-label{color:#bfdbfe}
+    .growth-value{font-size:clamp(23px,5vw,32px);font-weight:800;color:#1d4ed8;font-variant-numeric:tabular-nums}
+    body.achieved .growth-value{color:#fff}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:13px 16px;background:#f8fafc;border:1px solid #edf1f5;border-radius:12px;text-align:left}
+    body.achieved .row{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+    .row-label{font-size:12px;color:#8295a8}
+    body.achieved .row-label{color:#bfdbfe}
+    .row-value{font-size:16px;font-weight:750;color:#1d4ed8;font-variant-numeric:tabular-nums;white-space:nowrap}
+    body.achieved .row-value{color:#fde0ab}
+    #status{font-size:13px;color:#8295a8;min-height:20px;margin-top:22px}
+    body.achieved #status{color:#bfdbfe}
+    .note{font-size:11px;color:#9aa9b8;margin-top:8px;line-height:1.7}
+    body.achieved .note{color:#93a7c9}
+    @media(max-width:420px){.growth{gap:8px}.growth-card{padding:14px 6px}.row{padding:12px}.dots{font-size:11px;letter-spacing:1px}}
   </style>
 </head>
-
 <body>
+  <div id="stars" aria-hidden="true"></div>
+  <div id="confetti" aria-hidden="true"></div>
   <main>
-
-    <div class="eyebrow">YOUTUBE LIVE COUNTER</div>
-
-    <h1 id="videoTitle">動画の再生回数</h1>
-
-    <div class="live">
-      <span class="dot"></span>
-      自動更新
+    <div class="header">
+      <div class="dots">🟠🔵🟣🟢🟡</div>
+      <div class="eyebrow">えいtube LIVE COUNTER</div>
     </div>
-
+    <h1 id="videoTitle">動画の再生回数</h1>
+    <div class="live"><span class="dot"></span>自動更新</div>
     <div class="label">現在の再生回数</div>
-
-    <iframe
-      src="https://socialcounts.org/youtube-video-live-view-count/TfvYFX06Mes/embed?counter=1"
-      style="width:100%;height:100px;border:0;overflow:hidden;"
-      title="SocialCounts リアルタイム再生回数"
-      loading="eager">
-    </iframe>
-
+    <iframe class="embed" src="https://socialcounts.org/youtube-video-live-view-count/TfvYFX06Mes/embed?counter=1" title="SocialCounts リアルタイム再生回数" loading="eager"></iframe>
     <div class="goalrow">
-      <span id="goalLabel">次の目標 7,000,000 回</span>
+      <span id="goalLabel">600万回 → 次の目標 7,000,000 回</span>
       <strong id="percent">--%</strong>
     </div>
-
-    <div class="track">
-      <div id="bar"></div>
-    </div>
-
+    <div class="track"><div id="bar"></div></div>
     <div id="remaining">あと -- 回</div>
-
-    <div id="achievementNote">
-      🎉 7,000,000回再生突破！！ 🎉<br>
-      次の目標は8,000,000回！
-    </div>
-
+    <div id="achievementNote">🎉 7,000,000回再生突破！！ 🎉<br>次の目標は8,000,000回！</div>
     <div class="growth">
-
-      <div class="growth-card">
-        <div class="growth-label">今日の増加数</div>
-        <div class="growth-value" id="todayIncrease">--</div>
-      </div>
-
-      <div class="growth-card">
-        <div class="growth-label">直近1時間の増加数</div>
-        <div class="growth-value" id="hourlyIncrease">--</div>
-      </div>
-
+      <div class="growth-card"><div class="growth-label">直近1時間の増加数</div><div class="growth-value" id="hourlyIncrease">--</div></div>
+      <div class="growth-card"><div class="growth-label">今日の増加数</div><div class="growth-value" id="todayIncrease">--</div></div>
+      <div class="growth-card"><div class="growth-label">昨日1日の増加数</div><div class="growth-value" id="yesterdayIncrease">--</div></div>
+      <div class="growth-card"><div class="growth-label">3日平均の増加数</div><div class="growth-value" id="threeDayAverage">--</div></div>
     </div>
-
-    <div class="yesterday-summary">
-
-      <div class="yesterday-label" id="yesterdayLabel">
-        昨日1日の増加数
-      </div>
-
-      <div class="yesterday-value" id="yesterdayIncrease">
-        --
-      </div>
-
-    </div>
-
-    <div class="target-pace">
-
-      <div class="target-pace-label">
-        最速1000万までの必要ペース
-      </div>
-
-      <div class="target-pace-value" id="targetPace">
-        --
-      </div>
-
-    </div>
-
-    <div id="status">
-      YouTubeからデータを取得しています
-    </div>
-
+    <div class="row"><div class="row-label">最速1000万回に必要なペース</div><div class="row-value" id="targetPace">--</div></div>
+    <div class="row"><div class="row-label">このペースで700万回到達</div><div class="row-value" id="forecast7m">--</div></div>
+    <div class="row"><div class="row-label">このペースで1000万回到達</div><div class="row-value" id="forecast10m">--</div></div>
+    <div id="status">YouTubeからデータを取得しています</div>
+    <div class="note">※到達日は3日平均のペースからの目安です</div>
   </main>
-
   <script>
     const fmt = n => Number(n).toLocaleString("ja-JP");
-
+    (function makeSky(){
+      const stars=document.getElementById("stars");
+      for(let i=0;i<160;i++){const s=document.createElement("span");const size=Math.random()<.8?2:3;s.style.width=size+"px";s.style.height=size+"px";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.opacity=.35+Math.random()*.65;stars.appendChild(s);}
+      const confetti=document.getElementById("confetti");
+      const colors=["#f97316","#3b82f6","#a855f7","#22c55e","#eab308"];
+      for(let i=0;i<90;i++){const c=document.createElement("span");c.style.left=Math.random()*100+"%";c.style.background=colors[i%colors.length];c.style.animationDuration=3.5+Math.random()*3.5+"s";c.style.animationDelay=-Math.random()*7+"s";if(i%3===0){c.style.width="9px";c.style.height="9px";c.style.borderRadius="50%";}confetti.appendChild(c);}
+    })();
+    function forecastDate(views,target,dailyAverage){
+      if(views>=target)return "達成済み";
+      if(!dailyAverage||dailyAverage<=0)return "--";
+      const date=new Date(Date.now()+(target-views)/dailyAverage*86400000);
+      return date.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+"ごろ";
+    }
     async function updateCounter(){
-
-      const status = document.getElementById("status");
-
+      const status=document.getElementById("status");
       try{
-
-        const response = await fetch(
-          "/api/stats",
-          {cache:"no-store"}
-        );
-
-        const data = await response.json();
-
-        if(!response.ok){
-          throw new Error(
-            data.error || "データを取得できませんでした"
-          );
-        }
-
-        const views = Number(data.viewCount);
-
-        if(!Number.isFinite(views) || views < 0){
-          throw new Error("再生回数データが正しくありません");
-        }
-
-        document.getElementById("videoTitle").textContent =
-          data.title;
-
-        // 700万回達成時だけ壁紙とゲージを変更
-        const start = 6000000;
-        const goal = 7000000;
-
-        const achieved = views >= goal;
-
-        document.body.classList.toggle("achieved", achieved);
-
-        const percent =
-          Math.max(0, Math.min(100,
-            (views - start) / (goal - start) * 100
-          ));
-
-        document.getElementById("percent").textContent =
-          percent.toFixed(2) + "%";
-
-        document.getElementById("bar").style.width =
-          percent + "%";
-
-        document.getElementById("goalLabel").textContent =
-          achieved
-            ? "達成した目標 7,000,000 回"
-            : "次の目標 7,000,000 回";
-
-        document.getElementById("remaining").textContent =
-          achieved
-            ? "🎉 目標達成！さらに " + fmt(views - goal) + " 回！"
-            : "あと " + fmt(goal - views) + " 回！";
-
-        // 1000万回までの必要ペースを計算
-        const targetViews = 10000000;
-
-        // 2027年5月8日 23:59:59（日本時間）
-        const deadline = new Date("2027-05-08T23:59:59+09:00");
-
-        const now = new Date();
-
-        const remainingDays =
-          Math.max(0, (deadline.getTime() - now.getTime()) / 86400000);
-
-        const requiredDailyIncrease =
-          views >= targetViews
-            ? 0
-            : remainingDays > 0
-              ? Math.ceil((targetViews - views) / remainingDays)
-              : targetViews - views;
-
-        document.getElementById("targetPace").textContent =
-          views >= targetViews
-            ? "目標達成！"
-            : remainingDays > 0
-              ? "+" + fmt(requiredDailyIncrease) + " /日"
-              : "期限到達";
-
-        // 増加数の履歴を取得
+        const response=await fetch("/api/stats",{cache:"no-store"});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.error||"データを取得できませんでした");
+        const views=Number(data.viewCount);
+        if(!Number.isFinite(views)||views<0)throw new Error("再生回数データが正しくありません");
+        document.getElementById("videoTitle").textContent=data.title;
+        const start=6000000,goal=7000000,achieved=views>=goal;
+        document.body.classList.toggle("achieved",achieved);
+        const percent=Math.max(0,Math.min(100,(views-start)/(goal-start)*100));
+        document.getElementById("percent").textContent=percent.toFixed(2)+"%";
+        document.getElementById("bar").style.width=percent+"%";
+        document.getElementById("goalLabel").textContent=achieved?"600万回 → 達成した目標 7,000,000 回":"600万回 → 次の目標 7,000,000 回";
+        document.getElementById("remaining").textContent=achieved?"🎉 700万回達成！さらに "+fmt(views-goal)+" 回！":"あと "+fmt(goal-views)+" 回！";
+        const targetViews=10000000;
+        const deadline=new Date("2027-05-08T23:59:59+09:00");
+        const remainingDays=Math.max(0,(deadline.getTime()-Date.now())/86400000);
+        const requiredDailyIncrease=views>=targetViews?0:remainingDays>0?Math.ceil((targetViews-views)/remainingDays):targetViews-views;
+        document.getElementById("targetPace").textContent=views>=targetViews?"目標達成！":remainingDays>0?"+"+fmt(requiredDailyIncrease)+" /日":"期限到達";
         try{
-
-          const historyResponse = await fetch(
-            "/api/history",
-            {cache:"no-store"}
-          );
-
-          const historyData = await historyResponse.json();
-
-          if(!historyResponse.ok){
-            throw new Error(
-              historyData.error || "履歴を取得できませんでした"
-            );
-          }
-
-          document.getElementById("todayIncrease").textContent =
-            historyData.todayIncrease === null ||
-            historyData.todayIncrease === undefined
-              ? "--"
-              : "+" + fmt(historyData.todayIncrease);
-
-          document.getElementById("hourlyIncrease").textContent =
-            historyData.hourlyIncrease === null ||
-            historyData.hourlyIncrease === undefined
-              ? "--"
-              : "+" + fmt(historyData.hourlyIncrease);
-
-          document.getElementById("yesterdayIncrease").textContent =
-            historyData.yesterdayIncrease === null ||
-            historyData.yesterdayIncrease === undefined
-              ? "--"
-              : fmt(historyData.yesterdayIncrease);
-
+          const historyResponse=await fetch("/api/history",{cache:"no-store"});
+          const historyData=await historyResponse.json();
+          if(!historyResponse.ok)throw new Error(historyData.error||"履歴を取得できませんでした");
+          const show=(id,value)=>{document.getElementById(id).textContent=value===null||value===undefined?"--":"+"+fmt(value);};
+          show("hourlyIncrease",historyData.hourlyIncrease);
+          show("todayIncrease",historyData.todayIncrease);
+          show("yesterdayIncrease",historyData.yesterdayIncrease);
+          show("threeDayAverage",historyData.threeDayAverageIncrease);
+          const dailyAverage=Number(historyData.threeDayAverageIncrease);
+          document.getElementById("forecast7m").textContent=forecastDate(views,goal,dailyAverage);
+          document.getElementById("forecast10m").textContent=forecastDate(views,targetViews,dailyAverage);
         }catch(historyError){
-
-          document.getElementById("todayIncrease").textContent = "--";
-          document.getElementById("hourlyIncrease").textContent = "--";
-          document.getElementById("yesterdayIncrease").textContent = "--";
-
-          console.error("履歴エラー:", historyError);
+          ["hourlyIncrease","todayIncrease","yesterdayIncrease","threeDayAverage","forecast7m","forecast10m"].forEach(id=>document.getElementById(id).textContent="--");
+          console.error("履歴エラー:",historyError);
         }
-
-        status.textContent =
-          "最終更新：" +
-          new Date().toLocaleTimeString("ja-JP");
-
+        status.textContent="最終更新："+new Date().toLocaleTimeString("ja-JP");
       }catch(e){
-
-        status.textContent = "取得エラー：" + e.message;
-
+        status.textContent="取得エラー："+e.message;
       }
     }
-
-    // 初回取得
     updateCounter();
-
-    // 60秒ごとに自動更新
-    setInterval(updateCounter, 60000);
-
+    setInterval(updateCounter,60000);
   </script>
-
 </body>
 </html>
