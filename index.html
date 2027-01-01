@@ -122,7 +122,7 @@ body.achieved .growth-card.static .growth-value{color:#cbd5e1}
         document.getElementById("percent").textContent=percent.toFixed(2)+"%";
         document.getElementById("bar").style.width=percent+"%";
         document.getElementById("goalLabel").textContent=achieved?"達成した目標 7,000,000 回":"次の目標 7,000,000 回";
-        document.getElementById("remaining").textContent=achieved?"🎉 700万回達成！さらに "+fmt(views-goal)+" 回！":"あと "+fmt(goal-views)+" 回！";
+        document.getElementById("remaining").textContent=achieved?"🎉 目標達成！さらに "+fmt(views-goal)+" 回！":"あと "+fmt(goal-views)+" 回！";
         const targetViews=10000000;
         const deadline=new Date("2027-05-08T23:59:59+09:00");
         const remainingDays=Math.max(0,(deadline.getTime()-Date.now())/86400000);
