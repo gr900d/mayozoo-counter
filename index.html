@@ -44,7 +44,9 @@
     body.achieved .growth-label{color:#bfdbfe}
     .growth-value{font-size:clamp(23px,5vw,32px);font-weight:800;color:#2869a8;font-variant-numeric:tabular-nums}
     body.achieved .growth-value{color:#fff}
-    .growth-card.static .growth-value{color:#607d98}
+    .growth-card.static{background:#f8fafc;border-color:#edf1f5}
+.growth-card.static .growth-value{color:#607d98}
+body.achieved .growth-card.static{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
 body.achieved .growth-card.static .growth-value{color:#cbd5e1}
     .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:13px 16px;background:#f8fafc;border:1px solid #edf1f5;border-radius:12px;text-align:left}
     body.achieved .row{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
@@ -133,11 +135,11 @@ body.achieved .growth-card.static .growth-value{color:#cbd5e1}
           const historyResponse=await fetch("/api/history",{cache:"no-store"});
           const historyData=await historyResponse.json();
           if(!historyResponse.ok)throw new Error(historyData.error||"履歴を取得できませんでした");
-          const show=(id,value)=>{document.getElementById(id).textContent=value===null||value===undefined?"--":"+"+fmt(value);};
-          show("hourlyIncrease",historyData.hourlyIncrease);
-          show("todayIncrease",historyData.todayIncrease);
-          show("yesterdayIncrease",historyData.yesterdayIncrease);
-          show("threeDayAverage",historyData.threeDayAverageIncrease);
+          const show=(id,value,plus=true)=>{document.getElementById(id).textContent=value===null||value===undefined?"--":(plus?"+":"")+fmt(value);};
+show("hourlyIncrease",historyData.hourlyIncrease);
+show("todayIncrease",historyData.todayIncrease);
+show("yesterdayIncrease",historyData.yesterdayIncrease,false);
+show("threeDayAverage",historyData.threeDayAverageIncrease,false);
           const dailyAverage=Number(historyData.threeDayAverageIncrease);
           document.getElementById("forecast7m").textContent=forecastDate(views,goal,dailyAverage);
           document.getElementById("forecast10m").textContent=forecastDate(views,targetViews,dailyAverage);
