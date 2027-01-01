@@ -61,7 +61,7 @@
   <div id="stars" aria-hidden="true"></div>
   <div id="confetti" aria-hidden="true"></div>
   <main>
-    <div class="eyebrow">えいtube LIVE COUNTER</div>
+    <div class="eyebrow">YOUTUBE LIVE COUNTER</div>
     <h1 id="videoTitle">動画の再生回数</h1>
     <div class="live"><span class="dot"></span>自動更新</div>
     <div class="label">現在の再生回数</div>
@@ -83,7 +83,7 @@
     <div class="row"><div class="row-label">このペースで700万回到達</div><div class="row-value" id="forecast7m">--</div></div>
     <div class="row"><div class="row-label">このペースで1000万回到達</div><div class="row-value" id="forecast10m">--</div></div>
     <div id="status">YouTubeからデータを取得しています</div>
-    <div class="note">※到達日は、昨日・一昨日・その前日の平均ペースからの目安です</div>
+    <div class="note">※到達日は直近3日の平均ペースからの目安です</div>
   </main>
   <script>
     const fmt = n => Number(n).toLocaleString("ja-JP");
@@ -114,7 +114,7 @@
         const percent=Math.max(0,Math.min(100,(views-start)/(goal-start)*100));
         document.getElementById("percent").textContent=percent.toFixed(2)+"%";
         document.getElementById("bar").style.width=percent+"%";
-        document.getElementById("goalLabel").textContent=achieved?"600万回 → 達成した目標 7,000,000 回":"600万回 → 次の目標 7,000,000 回";
+        document.getElementById("goalLabel").textContent=achieved?"達成した目標 7,000,000 回":"次の目標 7,000,000 回";
         document.getElementById("remaining").textContent=achieved?"🎉 700万回達成！さらに "+fmt(views-goal)+" 回！":"あと "+fmt(goal-views)+" 回！";
         const targetViews=10000000;
         const deadline=new Date("2027-05-08T23:59:59+09:00");
